@@ -1,0 +1,21 @@
+{
+  "version": "v2",
+  "source": "TP6 (optuna-cv-yolo) - meilleur trial Optuna, retenu pour Staging",
+  "mlflow_run": "optuna_yolo_trial5_e5_img416_lr0.0040 (6aba45e9d9f9464ab6f7219efef6b02c), expérience cv_yolo_tiny_optuna",
+  "architecture": "YOLOv8n, 1 classe (person)",
+  "hyperparameters": {
+    "epochs": 5,
+    "imgsz": 416,
+    "lr0": 0.004,
+    "optimizer": "SGD",
+    "seed": 42
+  },
+  "metrics_test": {
+    "mAP50": 0.747,
+    "mAP50-95": 0.483,
+    "precision": 0.833,
+    "recall": 0.702
+  },
+  "md5": "a7a4a96f9ba5d58a56914ff75e9461d4",
+  "metrics_note": "split test de tiny_coco (10 images, 47 personnes) regénéré au TP6 : v1 et v2 évalués sur les mêmes images"
+}

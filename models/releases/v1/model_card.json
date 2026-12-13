@@ -1,0 +1,22 @@
+{
+  "version": "v1",
+  "source": "TP4 (mlflow-cv-yolo) - modèle promu en Staging dans le Model Registry",
+  "mlflow_registry": "yolo-tiny-person v1 (stage Staging, alias @staging)",
+  "mlflow_run": "yolov8n_e3_sz416_lr0.005_s1 (00ba7a6b44b74c8186d37eee34fa0460)",
+  "architecture": "YOLOv8n, 1 classe (person)",
+  "hyperparameters": {
+    "epochs": 3,
+    "imgsz": 416,
+    "lr0": 0.005,
+    "optimizer": "SGD",
+    "seed": 1
+  },
+  "metrics_test": {
+    "mAP50": 0.706,
+    "mAP50-95": 0.434,
+    "precision": 0.755,
+    "recall": 0.591
+  },
+  "md5": "c804960f84bc095493a624a2d4a411c7",
+  "metrics_note": "split test de tiny_coco (10 images, 47 personnes) regénéré au TP6 : v1 et v2 évalués sur les mêmes images"
+}

@@ -1,28 +1,42 @@
 services:
   torchserve:
-    image: salahgo/torchserve:latest-cpu
+    build: ./serving/torchserve        # pytorch/torchserve:0.12.0-cpu + ultralytics
+    image: yolo-torchserve:0.12.0
     container_name: torchserve
     ports:
-      - "8085:8080"   # inference
-      - "8086:8081"   # management
+      - "8085:8080"             # inference
+      - "127.0.0.1:8086:8081"   # management : local uniquement
     volumes:
+      # model-store/yolo.mar = la version DÉPLOYÉE (copiée par scripts/deploy.sh)
       - ./serving/torchserve/model-store:/home/model-server/model-store
       - ./serving/torchserve/config.properties:/home/model-server/config.properties
     command: >
       torchserve
       --start
+      --foreground
       --ncs
       --model-store /home/model-server/model-store
       --models yolo=yolo.mar
       --ts-config /home/model-server/config.properties
       --disable-token-auth
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/ping', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
 
   api-gateway:
     build: ./api-gateway
+    image: yolo-gateway:2.0
     container_name: yolo-gateway
     depends_on:
-      - torchserve
+      torchserve:
+        condition: service_healthy
     environment:
-      - TORCHSERVE_PREDICT_URL=http://torchserve:8080/predictions/yolo
+      - TORCHSERVE_URL=http://torchserve:8080
+      - TORCHSERVE_MGMT_URL=http://torchserve:8081
+      - MODEL_NAME=yolo
     ports:
       - "8000:8000"
+    restart: unless-stopped

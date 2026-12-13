@@ -1,3 +1,4 @@
-ultralytics
+# Même version d'Ultralytics que pour l'entraînement (TP4-TP6)
+ultralytics==8.4.236
 pillow
-numpy
+numpy<2

@@ -1,5 +1,6 @@
-torch-model-archiver
-ultralytics
+# Packaging local (option B) et outils
+torch-model-archiver==0.12.0
+ultralytics==8.4.236
 pillow
 numpy
 requests

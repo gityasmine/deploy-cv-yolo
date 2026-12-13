@@ -5,4 +5,9 @@ runs/
 data/
 *.pt
 !models/weights/best.pt
-serving/torchserve/model-store/*.mar
+!models/releases/*/best.pt
+# Archives générées (reproductibles avec scripts/package_mar_docker.sh <version>)
+*.mar
+serving/torchserve/model-store/
+serving/torchserve/logs/
+logs/
