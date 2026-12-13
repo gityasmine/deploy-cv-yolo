@@ -1,0 +1,28 @@
+# Variante sans interruption : bascule à chaud via l'API de management TorchServe - 2026-12-13 15:56
+
+$ curl -s http://localhost:8086/models/yolo/all   # état initial
+  v1 yolo.mar ['READY']
+
+## 1) Redéploiement v1 -> v2 à chaud
+$ bash scripts/deploy_hot.sh v2
+Versions chargées : v1
+Enregistrement de v2...
+Version par défaut : v2 (versions chargées : v1 v2)
+OK
+# Client en parallèle (1 requête / 0,3 s) : 5 OK, 0 en échec ; versions vues dans l'ordre : v1 x3  v2 x2  
+version=v2  détections=20  conf>=0.5: 7
+
+## 2) Rollback v2 -> v1 à chaud (v1 est restée chargée : simple changement de version par défaut)
+$ bash scripts/deploy_hot.sh v1
+Versions chargées : v1 v2
+Version par défaut : v1 (versions chargées : v1 v2)
+OK
+# durée du rollback : 0.3 s
+# Client en parallèle (1 requête / 0,3 s) : 6 OK, 0 en échec ; versions vues dans l'ordre : v2 x3  v1 x3  
+version=v1  détections=21  conf>=0.5: 10
+
+## Les deux versions restent appelables explicitement (utile pour un canary / A-B)
+$ curl -X POST http://localhost:8085/predictions/yolo/v1 -T samples/street.jpg
+  model_version = v1 , détections = 21
+$ curl -X POST http://localhost:8085/predictions/yolo/v2 -T samples/street.jpg
+  model_version = v2 , détections = 20

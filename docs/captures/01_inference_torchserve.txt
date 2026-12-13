@@ -1,0 +1,59 @@
+# Inférence directe TorchServe (v1) - 2026-12-13 15:46
+$ curl -X POST http://localhost:8085/predictions/yolo -T samples/street.jpg
+{
+  "model_version": "v1",
+  "image_size": [
+    320,
+    320
+  ],
+  "inference_ms": 456.8,
+  "boxes": [
+    {
+      "xyxy": [
+        155.4,
+        220.8,
+        169.6,
+        274.8
+      ],
+      "conf": 0.8425,
+      "cls": 0,
+      "name": "person"
+    },
+    {
+      "xyxy": [
+        117.7,
+        217.5,
+        132.5,
+        270.9
+      ],
+      "conf": 0.8295,
+      "cls": 0,
+      "name": "person"
+    },
+    {
+      "xyxy": [
+        76.7,
+        231.2,
+        103.3,
+        320.0
+      ],
+      "conf": 0.8254,
+      "cls": 0,
+      "name": "person"
+    },
+    ... (18 autres détections)
+  ]
+}
+
+# Résumé : 21 personnes détectées (conf >= 0.25), version servie = v1
+
+$ curl -s http://localhost:8086/models/yolo   # API de management
+{
+  "modelName": "yolo",
+  "modelVersion": "v1",
+  "modelUrl": "yolo.mar",
+  "minWorkers": 1,
+  "maxWorkers": 1,
+  "batchSize": 1
+}
+workers: [('9000', 'READY')]

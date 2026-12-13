@@ -1,0 +1,34 @@
+# Redéploiement v1 -> v2 puis rollback v2 -> v1 - 2026-12-13 15:54
+# v1 = TP4 yolov8n_e3_sz416_lr0.005_s1 (Registry @staging) ; v2 = TP6 optuna trial #5 (e5, 416, lr0 0.004)
+
+## État initial
+$ curl -s http://localhost:8000/model
+{"model":"yolo","model_version":"v1","workers":1,"backend":"torchserve"}
+version=v1  détections=21  conf>=0.5: 10  conf max=0.843  conf moyenne=0.521
+
+## 1) Packaging (déjà fait) et redéploiement de la v2
+$ bash scripts/package_mar_docker.sh v2
+OK : serving/torchserve/archives/v2/yolo.mar (6.0M)
+$ bash scripts/deploy.sh v2
+Version servie actuellement : v1 -> déploiement de v2
+ Container torchserve Restarting 
+ Container torchserve Started 
+Version servie : v2 (indisponibilité ~12 s)
+OK
+# Client en parallèle (1 requête / 0,5 s) : 19 OK, 1 en échec (1 503)
+version=v2  détections=20  conf>=0.5: 7  conf max=0.798  conf moyenne=0.476
+
+## 2) Rollback vers la v1 (même commande, version précédente)
+$ bash scripts/deploy.sh v1
+Version servie actuellement : v2 -> déploiement de v1
+ Container torchserve Restarting 
+ Container torchserve Started 
+Version servie : v1 (indisponibilité ~12 s)
+OK
+# Client en parallèle : 18 OK, 2 en échec (2 503)
+version=v1  détections=21  conf>=0.5: 10  conf max=0.843  conf moyenne=0.521
+$ cat serving/torchserve/model-store/DEPLOYED_VERSION
+v1
+$ md5 -q models/weights/best.pt models/releases/v1/best.pt
+c804960f84bc095493a624a2d4a411c7
+c804960f84bc095493a624a2d4a411c7

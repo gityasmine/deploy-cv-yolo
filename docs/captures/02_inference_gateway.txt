@@ -1,0 +1,66 @@
+# Inférence via l'API Gateway (v1) - 2026-12-13 15:46
+$ curl -s http://localhost:8000/health
+{"status":"ok","backend":"torchserve"}
+$ curl -s http://localhost:8000/model
+{"model":"yolo","model_version":"v1","workers":1,"backend":"torchserve"}
+
+$ curl -X POST http://localhost:8000/predict -F "file=@samples/street.jpg"
+{
+  "model": "yolo",
+  "model_version": "v1",
+  "backend": "torchserve",
+  "latency_ms": 216.0,
+  "detections": [
+    {
+      "label": "person",
+      "confidence": 0.8425,
+      "box": {
+        "x1": 155.4,
+        "y1": 220.8,
+        "x2": 169.6,
+        "y2": 274.8
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.8295,
+      "box": {
+        "x1": 117.7,
+        "y1": 217.5,
+        "x2": 132.5,
+        "y2": 270.9
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.8254,
+      "box": {
+        "x1": 76.7,
+        "y1": 231.2,
+        "x2": 103.3,
+        "y2": 320.0
+      }
+    },
+    "... (18 autres détections)"
+  ]
+}
+
+# Résumé : 21 détections, version v1 , backend torchserve
+
+# Cas d'erreur gérés par la gateway (le client ne voit jamais une erreur brute de TorchServe)
+$ curl -X POST http://localhost:8000/predict -F "file=@README.md;type=text/markdown"
+{"detail":"type non supporté : text/markdown"}  -> HTTP 415
+$ curl -X POST http://localhost:8000/predict -F "file=@/dev/null;type=image/jpeg"
+{"detail":"fichier vide"}  -> HTTP 400
+$ curl -X POST http://localhost:8000/predict -F "file=@README.md;type=image/jpeg"   # pas une vraie image
+{"detail":"image illisible (JPEG, PNG ou WebP attendu)"}  -> HTTP 400
+$ curl -s http://localhost:8000/predict -F "file=@samples/street.jpg" | jq .model_version   # le service est toujours disponible
+"v1"
+
+# Backend arrêté (docker compose stop torchserve) : la gateway reste en ligne et répond proprement
+$ curl -s http://localhost:8000/health
+{"detail":{"status":"degraded","backend":"torchserve"}}  -> HTTP 503
+$ curl -X POST http://localhost:8000/predict -F "file=@samples/street.jpg"
+{"detail":"backend d'inférence indisponible"}  -> HTTP 503
+$ docker compose start torchserve && curl -s http://localhost:8000/health
+{"status":"ok","backend":"torchserve"}  -> HTTP 200
